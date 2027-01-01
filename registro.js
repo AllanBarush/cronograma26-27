@@ -55,7 +55,7 @@
     if (!ac) ["#rm-lead button[type=submit]", ".btn-p", ".btn-primary"].some(function (q) { var e = document.querySelector(q); if (!e) return false; ac = rgb(getComputedStyle(e).backgroundColor); return !!ac; });
     if (!ac) ac = [10, 31, 60];
     var papel = hex(t.papel), tinta = hex(t.tinta);
-    return { papel: t.papel, tinta: t.tinta, suave: t.suave, acento: css(ac), sobre: contraste(ac, [255, 255, 255]) >= 4.5 ? "#ffffff" : contraste(ac, [11, 15, 20]) >= 4.5 ? "#0b0f14" : "#ffffff", trazo: contraste(ac, papel) >= 3 ? css(ac) : css(tinta), linea: "color-mix(in srgb," + t.tinta + " 26%,transparent)" };
+    return { papel: t.papel, tinta: t.tinta, suave: t.suave, acento: css(ac), sobre: contraste(ac, [255, 255, 255]) >= 4.5 ? "#ffffff" : contraste(ac, [11, 15, 20]) >= 4.5 ? "#0b0f14" : "#ffffff", trazo: contraste(ac, papel) >= 3 ? css(ac) : css(tinta), linea: "rgba(" + tinta.join(",") + ",.26)", velo: "rgba(" + tinta.join(",") + ",.08)" };
   }
 
   /* ---------- ventana ---------- */
@@ -67,7 +67,7 @@
     + "p{margin:0 0 16px}.sub{font-size:19px;line-height:1.45;margin:0 0 10px;text-wrap:balance}.nota{color:var(--suave);margin:0 0 26px}"
     + "b{font-weight:600}a{color:inherit;text-underline-offset:3px}"
     + ".x{position:absolute;top:18px;right:18px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center}"
-    + ".x:hover{background:color-mix(in srgb,var(--tinta) 8%,transparent)}.x svg{width:18px;height:18px}"
+    + ".x:hover{background:var(--velo)}.x svg{width:18px;height:18px}"
     + ".av{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 30px;padding:0;font:400 14px/1.3 Poppins,Arial,sans-serif;color:var(--suave)}"
     + ".av li{border-top:2px solid var(--linea);padding-top:10px;transition:border-color .3s,color .3s}.av li.si{border-color:var(--trazo);color:var(--tinta)}"
     + ".rej{display:grid;grid-template-columns:1fr 1fr;gap:20px 26px}.todo{grid-column:1/-1}"
@@ -134,7 +134,8 @@
   function campoCodigo(r) { return "<label class='eti' for='codigo'>Código de 6 dígitos</label><div class='cod'><input id='codigo' name='codigo' aria-label='" + r + "' inputmode='numeric' autocomplete='one-time-code' maxlength='14' aria-describedby='m'><span class='ce' aria-hidden='true'><i class='a'></i><i></i><i></i><i></i><i></i><i></i></span></div>"; }
   function boton(t, a, s) { return "<button type='" + (a ? "button" : "submit") + "' class='b" + (s ? " s" : "") + "'" + (a ? " data-a='" + a + "'" : "") + "><span>" + t + "</span></button>"; }
   function aviso() { var a = document.querySelector("#rm-lead a[href*='rivacidad']"); return a ? a.href : "https://www.riskmathics.com/aviso-de-privacidad"; }
-  function numeroLegible() { var t = String(E.d.telefono || "").replace(/[^\d+]/g, ""); if (!t) return E.r.telefono || ""; return t[0] === "+" ? t : signo(E.d.lada || "MX") + " " + t.replace(/^(\d{2})(\d{4})(\d{4})$/, "$1 $2 $3"); }
+  function numeroLegible() { var t = String(E.d.telefono || "").replace(/[^\d+]/g, ""); if (!t) return E.r.telefono || ""; if (t[0] === "+") { var l = LADAS.filter(function (x) { return x[1] && t.indexOf("+" + x[1]) === 0; }).sort(function (x, y) { return y[1].length - x[1].length; })[0]; if (!l) return t; return "+" + l[1] + " " + grupos(t.slice(l[1].length + 1), l[0]); } return signo(E.d.lada || "MX") + " " + grupos(t, E.d.lada || "MX"); }
+  function grupos(n, l) { if (n.length !== 10) return n; return l === "MX" && /^(55|56|33|81)/.test(n) ? n.replace(/^(\d{2})(\d{4})(\d{4})$/, "$1 $2 $3") : n.replace(/^(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3"); }
 
   function pinta() {
     var h = "", p = E.paso, prog = "<p class='sub'>" + esc(E.op.programa) + "</p>", X = "<button type='button' class='x' data-a='cerrar' aria-label='Cerrar'><svg viewBox='0 0 18 18' aria-hidden='true'><path d='M2 2l14 14M16 2L2 16' stroke='currentColor' stroke-width='1.5' stroke-linecap='round'/></svg></button>";
@@ -200,7 +201,7 @@
   }
   function registra(d) {
     var l = LADAS.filter(function (y) { return y[0] === d.lada; })[0] || LADAS[0];
-    return pide({ action: "start", nombre: d.nombre, apellido: d.apellido, email: d.email, telefono: d.telefono, lada: d.lada === "XX" ? "" : d.lada, pais: d.pais || (l[1] ? l[2] : ""), pais_iso: d.pais_iso || (l[1] ? l[0] : ""), empresa: d.empresa, puesto: d.puesto, sector: d.sector || "", tipo_interes: d.tipo_interes || "", curso: E.op.curso, curso_nombre: E.op.programa, folleto: E.op.folleto, url: location.href.split("#")[0], marca: E.op.marca || "", privacidad: true });
+    return pide({ action: "start", nombre: d.nombre, apellido: d.apellido, email: d.email, telefono: d.telefono, lada: d.lada, pais: d.pais || (l[1] ? l[2] : ""), pais_iso: d.pais_iso || (l[1] ? l[0] : ""), empresa: d.empresa, puesto: d.puesto, sector: d.sector || "", tipo_interes: d.tipo_interes || "", curso: E.op.curso, curso_nombre: E.op.programa, folleto: E.op.folleto, url: location.href.split("#")[0], marca: E.op.marca || "", privacidad: true });
   }
   function hace(a) {
     if (a === "cerrar") return cierra();
@@ -261,7 +262,7 @@
       if (r.motivo === "datos" || r.motivo === "espera" || r.motivo === "red" || r.motivo === "servidor") { m.textContent = r.error; if (r.campo) { var q = f.querySelector("[name=" + ({ telefono: "whatsapp" }[r.campo] || r.campo) + "]"); if (q) q.focus(); } return; } sigue(r); });
   }
   function pdf(a) { if (a.hasAttribute("data-rm-libre")) return ""; var d = a.getAttribute("data-rm-pdf"); if (d) return absoluta(d); try { var u = new URL(a.getAttribute("href") || "", location.href); return /\.pdf$/i.test(u.pathname) ? u.href : ""; } catch (_) { return ""; } }
-  function intercepta(e) { if (e.type === "auxclick" && e.button !== 1) return; var a = e.target && e.target.closest ? e.target.closest("a") : null, u = a && pdf(a); if (!u) return; e.preventDefault(); e.stopPropagation(); abrir({ folleto: u, curso: a.getAttribute("data-rm-curso") || undefined, programa: a.getAttribute("data-rm-programa") || undefined }); }
+  function intercepta(e) { if (e.type === "auxclick" && e.button !== 1) return; var a = e.target && e.target.closest ? e.target.closest("a") : null, u = a && pdf(a); if (!u || typeof HTMLDialogElement === "undefined") return; e.preventDefault(); e.stopPropagation(); abrir({ folleto: u, curso: a.getAttribute("data-rm-curso") || undefined, programa: a.getAttribute("data-rm-programa") || undefined }); }
   function instala() {
     document.addEventListener("click", intercepta, true); document.addEventListener("auxclick", intercepta, true);
     document.addEventListener("submit", formulario, true);
