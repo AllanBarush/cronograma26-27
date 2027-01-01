@@ -114,7 +114,7 @@
     raiz.addEventListener("pointermove", function (e) { var b = e.target.closest && e.target.closest(".b"); if (!b) return; var r = b.getBoundingClientRect(); b.style.setProperty("--x", (e.clientX - r.left) + "px"); b.style.setProperty("--y", (e.clientY - r.top) + "px"); });
     raiz.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-a]"); if (b && !b.disabled) hace(b.getAttribute("data-a"), e); });
     raiz.addEventListener("submit", function (e) { e.preventDefault(); envia(); });
-    raiz.addEventListener("input", function (e) { if (e.target.name === "codigo") celdas(e.target); });
+    raiz.addEventListener("input", function (e) { if (e.target.name === "codigo") celdas(e.target); else dice(""); });
     raiz.addEventListener("change", function (e) { if (e.target.name === "lada") { var l = e.target.value; var s = $(".lada span"); if (s) s.textContent = signo(l); var t = $("input[name=telefono]"); if (t) t.placeholder = ejemplo(l); } });
   }
   function muestra() {
