@@ -172,7 +172,7 @@
     if (p === "datos") h = T("Recibe " + que) + prog + "<form novalidate style='margin-top:30px'><div class='rej'>"
       + campo("email", "Correo de tu empresa o institución", "type='email' required autocomplete='email' inputmode='email' autocapitalize='off' spellcheck='false' maxlength='160'") + campoTel() + "</div>" + M + boton("Recibir " + que) + "</form>"
       + "<p class='chi'>Te mandamos un código al celular y " + que + " a tu correo. Al continuar aceptas el <a href='" + esc(aviso()) + "' target='_blank' rel='noopener'>aviso de privacidad</a> y que " + casa() + " te contacte.</p>" + (ayuda ? "<div class='ls'>" + ayuda + "</div>" : "");
-    if (p === "celular") h = T("Escribe el código") + "<p class='nota'>Lo mandamos " + (E.r.canal === "sms" ? "por mensaje de texto" : "por WhatsApp") + " al <b class='nb'>" + esc(numeroLegible()) + "</b>. Llega de parte de Bird Verify, nuestro servicio de verificación." + (E.r.canal === "sms" || !sms ? "" : " Si ese número no tiene WhatsApp, te llega por mensaje de texto.") + "</p>"
+    if (p === "celular") h = T("Escribe el código") + "<p class='nota'>Lo mandamos " + (E.r.canal === "sms" ? "por mensaje de texto" : "por WhatsApp") + " al <b class='nb'>" + esc(numeroLegible()) + "</b>. Llega a nombre de <b class='nb'>Bird Verify</b>" + (E.r.canal === "sms" ? "" : ", desde un número de Estados Unidos") + ": es nuestro servicio de verificación." + (E.r.canal === "sms" || !sms ? "" : " Si ese número no tiene WhatsApp, te llega por mensaje de texto.") + "</p>"
       + "<form novalidate>" + campoCodigo("Código de 6 dígitos que llegó a tu celular") + M + boton("Confirmar") + "</form><div class='ls'>" + liga("Mandar otro código", "reenviar") + (E.r.canal === "sms" || !sms ? "" : liga("Mandarlo por SMS", "sms")) + liga("Corregir mi número", "numero") + otros + (ayuda || (sms ? "" : liga("Escribir por WhatsApp", "whatsapp"))) + "</div>";
     if (p === "numero") h = T("Corrige tu celular") + "<p class='nota'>Ahí te mandamos el código.</p><form novalidate>" + campoTel() + M + boton("Mandar el código") + "</form><div class='ls'>" + (E.r.ya === false ? "" : liga("Ya tengo el código", "tengo")) + otros + ayuda + "</div>";
     if (p === "correo" && E.r.salio === false) h = T("No pudimos mandar el folleto") + "<p class='nota'>Iba a <b>" + esc(correoLegible()) + "</b>. " + esc(E.error || "Intenta otra vez o corrige tu correo.") + "</p><div class='fila'>" + boton("Intentar otra vez", "reenviar") + boton("Escribir por WhatsApp", "whatsapp", 1) + "</div><div class='ls'>" + liga("Corregir mi correo", "micorreo") + otros + "</div>";
@@ -376,6 +376,6 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden && enCorreo() && !E.cerrada && !E.ocupado) sondea(true); });
     var s = recordado(); if (s && s.abierto && s.op) retoma(s); else porDireccion();
   }
-  window.RMRegistro = { abrir: abrir, cerrar: cierra, reducir: reduce, version: "4" };
+  window.RMRegistro = { abrir: abrir, cerrar: cierra, reducir: reduce, version: "5" };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", instala); else instala();
 })();
